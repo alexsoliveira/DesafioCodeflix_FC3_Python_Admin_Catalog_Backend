@@ -8,7 +8,8 @@ dotenv.load_dotenv()  # Carrega as variáveis de ambiente do arquivo .env
 
 class JwtAuthService(AuthServiceInterface):
     def __init__(self, token: str = "") -> None: 
-        self.public_key = os.getenv("AUTH_PUBLIC_KEY")
+        raw_public_key = os.getenv("AUTH_PUBLIC_KEY")
+        self.public_key = f"-----BEGIN PUBLIC KEY-----\n{raw_public_key}\n-----END PUBLIC KEY-----"
         self.token = token.replace('Bearer ', '', 1)
 
     def _decode_token(self) -> dict:
