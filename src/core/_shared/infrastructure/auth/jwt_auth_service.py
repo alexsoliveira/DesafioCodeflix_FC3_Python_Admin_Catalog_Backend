@@ -1,7 +1,10 @@
 import os
+import dotenv
 import jwt
 
 from src.core._shared.infrastructure.auth.auth_service_interface import AuthServiceInterface
+
+dotenv.load_dotenv()  # Carrega as variáveis de ambiente do arquivo .env
 
 class JwtAuthService(AuthServiceInterface):
     def __init__(self, token: str = "") -> None: 
