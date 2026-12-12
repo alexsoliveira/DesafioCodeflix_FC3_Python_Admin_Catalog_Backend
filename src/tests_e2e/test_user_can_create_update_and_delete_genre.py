@@ -12,8 +12,8 @@ class TestCreateUpdateAndDeleteGenre:
         GenreModel.objects.all().delete()
         CategoryModel.objects.all().delete()
 
-    def test_user_can_create_update_and_delete_genre(self) -> None:
-        api_client = APIClient()
+    def test_user_can_create_update_and_delete_genre(self, auth_client: APIClient) -> None:
+        api_client = auth_client
 
         list_response = api_client.get("/api/genres/")
         assert list_response.status_code == status.HTTP_200_OK

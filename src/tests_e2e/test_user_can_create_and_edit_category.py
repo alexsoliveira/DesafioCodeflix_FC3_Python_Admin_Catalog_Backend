@@ -9,8 +9,8 @@ class TestCreateAndEditCategory:
         """Clean the database before each test."""
         CategoryModel.objects.all().delete()
 
-    def test_user_can_create_and_edit_category(self) -> None:
-        api_client = APIClient()
+    def test_user_can_create_and_edit_category(self, auth_client: APIClient) -> None:
+        api_client = auth_client
     
         # Verifica que lista de categorias está vazia
         list_response = api_client.get('/api/categories/')

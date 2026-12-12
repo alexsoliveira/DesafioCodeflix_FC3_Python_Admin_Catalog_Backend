@@ -10,6 +10,7 @@ from rest_framework.status import (
     HTTP_204_NO_CONTENT
 )
 from uuid import UUID
+from django_project.permissions import IsAdmin, IsAuthenticated
 from src.core.category.application.use_cases.list_category import (
     ListCategory,
     ListCategoryRequest,
@@ -43,6 +44,8 @@ from src.core.category.application.use_cases.delete_category import (
 )
 
 class CategoryViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated & IsAdmin]  # Defina as permissões necessárias aqui, se houver
+
     def list(self, request: Request):
         order_by = request.query_params.get("order_by", "name")
         current_page = int(request.query_params.get("current_page", 1))
