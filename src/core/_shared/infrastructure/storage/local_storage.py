@@ -1,8 +1,9 @@
+import tempfile
 from pathlib import Path
 from src.core._shared.infrastructure.storage.abstract_storage_service import AbstractStorageService
 
 class LocalStorage(AbstractStorageService):
-    TMP_BUCKET = "/tmp/codeflix-storage"
+    TMP_BUCKET = str(Path(tempfile.gettempdir()) / "codeflix-storage")
 
     def __init__(self, bucket: str = TMP_BUCKET) -> None:
         self._bucket = Path(bucket)

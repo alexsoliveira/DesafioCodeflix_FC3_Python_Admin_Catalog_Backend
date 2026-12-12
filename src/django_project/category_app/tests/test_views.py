@@ -33,13 +33,14 @@ class TestListAPI:
         self,
         category_movie: Category,
         category_documentario: Category,
-        category_repository: DjangoORMCategoryRepository
+        category_repository: DjangoORMCategoryRepository,
+        auth_client: APIClient,
     ) -> None:
         category_repository.save(category_movie)
         category_repository.save(category_documentario)
 
         url = '/api/categories/'
-        response = APIClient().get(url)
+        response = auth_client.get(url)
 
         # expected_data = [
         #     {
@@ -82,13 +83,14 @@ class TestListAPI:
             self,
             category_movie: Category,
             category_documentario: Category,
-            category_repository: DjangoORMCategoryRepository
+            category_repository: DjangoORMCategoryRepository,
+            auth_client: APIClient,
         ) -> None:
             category_repository.save(category_movie)
             category_repository.save(category_documentario)
     
             url = '/api/categories/?order_by=description'
-            response = APIClient().get(url)
+            response = auth_client.get(url)
       
             expected_data = {
                 "data": [
@@ -114,7 +116,8 @@ class TestListAPI:
 
     def test_list_categories_with_5_elements_paginated(
         self,
-        category_repository: DjangoORMCategoryRepository
+        category_repository: DjangoORMCategoryRepository,
+        auth_client: APIClient,
     ) -> None:
         category_repository.save(Category(name="C", description="cat C"))
         category_repository.save(Category(name="E", description="cat E"))
@@ -124,7 +127,7 @@ class TestListAPI:
 
         # Page 1
         url_p1 = '/api/categories/?order_by=name&current_page=1'
-        response_p1 = APIClient().get(url_p1)
+        response_p1 = auth_client.get(url_p1)
         assert response_p1.status_code == status.HTTP_200_OK
         assert len(response_p1.data["data"]) == 2
         assert response_p1.data["data"][0]["name"] == "A"
@@ -133,7 +136,7 @@ class TestListAPI:
 
         # Page 2
         url_p2 = '/api/categories/?order_by=name&current_page=2'
-        response_p2 = APIClient().get(url_p2)
+        response_p2 = auth_client.get(url_p2)
         assert response_p2.status_code == status.HTTP_200_OK
         assert len(response_p2.data["data"]) == 2
         assert response_p2.data["data"][0]["name"] == "C"
@@ -142,7 +145,7 @@ class TestListAPI:
 
         # Page 3
         url_p3 = '/api/categories/?order_by=name&current_page=3'
-        response_p3 = APIClient().get(url_p3)
+        response_p3 = auth_client.get(url_p3)
         assert response_p3.status_code == status.HTTP_200_OK
         assert len(response_p3.data["data"]) == 1
         assert response_p3.data["data"][0]["name"] == "E"
@@ -150,9 +153,9 @@ class TestListAPI:
         
 @pytest.mark.django_db
 class TestRestrieveAPI:
-    def test_when_id_is_invalid_return_400(self) -> None:
+    def test_when_id_is_invalid_return_400(self, auth_client: APIClient) -> None:
         url = '/api/categories/123123123/'
-        response = APIClient().get(url)
+        response = auth_client.get(url)
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         
@@ -161,13 +164,14 @@ class TestRestrieveAPI:
         self,
         category_movie,
         category_documentario,
-        category_repository
+        category_repository,
+        auth_client: APIClient,
     ) -> None:
         category_repository.save(category_movie)
         category_repository.save(category_documentario)
     
         url = f'/api/categories/{category_documentario.id}/'
-        response = APIClient().get(url)
+        response = auth_client.get(url)
     
         expected_data = {
             "data": {
@@ -181,17 +185,17 @@ class TestRestrieveAPI:
         assert response.status_code == status.HTTP_200_OK
         assert response.data == expected_data
 
-    def test_return_404_when_not_exists(self) -> None:
+    def test_return_404_when_not_exists(self, auth_client: APIClient) -> None:
         url = f'/api/categories/{uuid.uuid4()}/'
-        response = APIClient().get(url)
+        response = auth_client.get(url)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         
 @pytest.mark.django_db
 class TestCreateAPI:
-    def test_when_payloadis_invalid_return_400(self) -> None:
+    def test_when_payloadis_invalid_return_400(self, auth_client: APIClient) -> None:
         url = '/api/categories/'
-        response = APIClient().post(
+        response = auth_client.post(
             url,
             data={
                 "name": "",
@@ -207,9 +211,10 @@ class TestCreateAPI:
     def test_when_payload_is_valid_then_create_category_and_return_201(
         self,
         category_repository: DjangoORMCategoryRepository,
+        auth_client: APIClient,
     ) -> None:
         url = '/api/categories/'
-        response = APIClient().post(
+        response = auth_client.post(
             url,
             data={
                 "name": "Filme",
@@ -232,9 +237,9 @@ class TestCreateAPI:
         
 @pytest.mark.django_db
 class TestUpdateAPI:
-    def test_when_payload_is_invalid_then_return_400(self) -> None:
+    def test_when_payload_is_invalid_then_return_400(self, auth_client: APIClient) -> None:
         url = '/api/categories/123123123/'
-        response = APIClient().put(
+        response = auth_client.put(
             url,
             data={
                 "name": "",
@@ -253,11 +258,12 @@ class TestUpdateAPI:
         self,
         category_movie: Category,
         category_repository: DjangoORMCategoryRepository,
+        auth_client: APIClient,
     ) -> None:
         category_repository.save(category_movie)
 
         url = f'/api/categories/{category_movie.id}/'
-        response = APIClient().put(
+        response = auth_client.put(
             url,
             data={
                 "name": "Filme",
@@ -272,9 +278,9 @@ class TestUpdateAPI:
         assert updated_category.description == "Categoria para filmes"
         assert updated_category.is_active is True
 
-    def test_when_category_not_exists_then_return_404(self):
+    def test_when_category_not_exists_then_return_404(self, auth_client: APIClient):
         url = f'/api/categories/{uuid.uuid4()}/'
-        response = APIClient().put(
+        response = auth_client.put(
             url,
             data={
                 "name": "Filme",
@@ -287,27 +293,28 @@ class TestUpdateAPI:
 
 @pytest.mark.django_db
 class TestDeleteAPI:
-    def test_when_id_is_invalid_return_400(self) -> None:
+    def test_when_id_is_invalid_return_400(self, auth_client: APIClient) -> None:
         url = '/api/categories/123123123/'
-        response = APIClient().delete(url)
+        response = auth_client.delete(url)
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
-    def test_when_category_does_not_exists_then_return_404(self) -> None:
-        url = '/api/categories/{uuid.uuid4()}/'
-        response = APIClient().delete(url)
+    def test_when_category_does_not_exists_then_return_404(self, auth_client: APIClient) -> None:
+        url = f'/api/categories/{uuid.uuid4()}/'
+        response = auth_client.delete(url)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
     def test_when_category_exists_then_delete_and_return_204(
         self,
         category_movie: Category,
-        category_repository: DjangoORMCategoryRepository
+        category_repository: DjangoORMCategoryRepository,
+        auth_client: APIClient,
     ) -> None:
         category_repository.save(category_movie)
 
         url = f'/api/categories/{category_movie.id}/'
-        response = APIClient().delete(url)
+        response = auth_client.delete(url)
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert category_repository.get_by_id(category_movie.id) is None
@@ -318,11 +325,12 @@ class TestPartialUpdateAPI:
     def test_when_payload_partial_exist_name(
         self,
         category_movie: Category,
-        category_repository: DjangoORMCategoryRepository
+        category_repository: DjangoORMCategoryRepository,
+        auth_client: APIClient,
     ):
         category_repository.save(category_movie)
         url = f'/api/categories/{category_movie.id}/'
-        response = APIClient().patch(
+        response = auth_client.patch(
             url,
             data={
                 "name": "Filme",
@@ -338,11 +346,12 @@ class TestPartialUpdateAPI:
     def test_when_payload_partial_exist_description(
         self,
         category_movie: Category,
-        category_repository: DjangoORMCategoryRepository
+        category_repository: DjangoORMCategoryRepository,
+        auth_client: APIClient,
     ):
         category_repository.save(category_movie)
         url = f'/api/categories/{category_movie.id}/'
-        response = APIClient().patch(
+        response = auth_client.patch(
             url,
             data={
                 "description": "Categoria para filmes",
@@ -358,11 +367,12 @@ class TestPartialUpdateAPI:
     def test_when_payload_partial_exist_is_active(
         self,
         category_movie: Category,
-        category_repository: DjangoORMCategoryRepository
+        category_repository: DjangoORMCategoryRepository,
+        auth_client: APIClient,
     ):
         category_repository.save(category_movie)
         url = f'/api/categories/{category_movie.id}/'
-        response = APIClient().patch(
+        response = auth_client.patch(
             url,
             data={
                 "is_active": False,
@@ -374,6 +384,30 @@ class TestPartialUpdateAPI:
         assert updated_category.name == category_movie.name
         assert updated_category.description == category_movie.description
         assert updated_category.is_active is False
+
+
+@pytest.mark.django_db
+class TestCategoryPermissionsAPI:
+    def test_when_unauthenticated_returns_403(self) -> None:
+        response = APIClient().get('/api/categories/')
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_when_authenticated_without_admin_role_returns_403(self) -> None:
+        from conftest import generate_jwt_token
+
+        token = generate_jwt_token(roles=["offline_access", "default-roles-codeflix"])
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+
+        response = client.get('/api/categories/')
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_when_authenticated_with_admin_role_returns_200(
+        self,
+        auth_client: APIClient,
+    ) -> None:
+        response = auth_client.get('/api/categories/')
+        assert response.status_code == status.HTTP_200_OK
         
 
 

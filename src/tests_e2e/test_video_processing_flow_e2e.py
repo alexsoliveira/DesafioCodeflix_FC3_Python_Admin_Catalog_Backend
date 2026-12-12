@@ -24,8 +24,8 @@ class TestVideoProcessingE2E:
         CategoryModel.objects.all().delete()
         CastMemberModel.objects.all().delete()
 
-    def test_full_video_processing_flow(self) -> None:
-        api_client = APIClient()
+    def test_full_video_processing_flow(self, auth_client: APIClient) -> None:
+        api_client = auth_client
 
         # 1. Setup de Entidades: Criar instâncias de Category, Genre e CastMember via APIs
         category_response = api_client.post(

@@ -20,8 +20,8 @@ class TestCreateVideoWithoutMedia:
         CategoryModel.objects.all().delete()
         CastMemberModel.objects.all().delete()
 
-    def test_user_can_create_video_without_media(self) -> None:
-        api_client = APIClient()
+    def test_user_can_create_video_without_media(self, auth_client: APIClient) -> None:
+        api_client = auth_client
 
         category_id = api_client.post(
             "/api/categories/", data={"name": "Filme", "description": "Categoria para filmes"}

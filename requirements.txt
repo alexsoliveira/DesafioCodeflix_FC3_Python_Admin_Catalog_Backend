@@ -1,4 +1,7 @@
+cryptography==50.0.2
 Django==6.0.4
 djangorestframework==3.17.1
-pytest==9.0.3
 pika==1.4.4
+PyJWT==2.15.1
+pytest==9.0.3
+python-dotenv==1.2.4
